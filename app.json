@@ -1,0 +1,20 @@
+{
+  "expo": {
+    "name": "EmDia",
+    "slug": "emdia",
+    "scheme": "emdia",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "android": {
+      "package": "com.fpo.emdia"
+    },
+    "ios": {
+      "bundleIdentifier": "com.fpo.emdia"
+    },
+    "plugins": ["expo-router", "expo-status-bar", "expo-font"],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

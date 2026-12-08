@@ -1,0 +1,52 @@
+# EmDia
+
+App de autocuidado para registrar o consumo de água e os remédios do dia. *Um cuidado de cada vez.*
+
+Projeto da AP3 de **Webmobile** (ADS, FPO), prof. Esp. Wellington Menezes.
+
+> O EmDia **não recomenda** remédios, doses nem metas. Ele apenas registra o que a pessoa informa. Todos os dados do protótipo são fictícios.
+
+## Tecnologias
+
+- React Native + Expo (**SDK 58**) + TypeScript
+- Expo Router (abas + modal)
+- lucide-react-native + react-native-svg (ícones de traço fino)
+- react-native-safe-area-context
+- AsyncStorage (persistência local, funciona sem internet)
+
+## Como executar
+
+```bash
+npm install
+npx expo start
+```
+
+Abra com o **Expo Go** no celular (a versão do Expo Go precisa ser compatível com o SDK 58) ou use um emulador Android (`a` no terminal do Expo).
+
+Outros comandos: `npm run typecheck`, `npm run lint`.
+
+## Estrutura
+
+```
+src/
+  app/            rotas: (tabs)/ início, água, remédios + modal novo-remedio
+  components/     PrimaryButton, WaterCard, MedicineItem, WaterLogItem
+  contexts/       EmDiaContext (estado compartilhado entre telas)
+  data/           dados de teste do roteiro
+  theme/          cores, espaçamentos e tipografia
+  types/          tipos TypeScript
+  utils/          formatação de data e ml
+```
+
+## Andamento por etapa
+
+- [x] 1. Preparação: projeto, tema e três abas
+- [x] 2. Interface: componentes e telas com dados de teste (conferir com o Figma)
+- [ ] 3. Água: atalhos, histórico, total e progresso (RF01 a RF04) — funcionando em memória, falta revisar
+- [ ] 4. Remédios: cadastro, lista, marcação e próximo remédio (RF05 a RF08) — funcionando em memória, falta revisar
+- [ ] 5. Persistência: salvar, carregar e reiniciar o dia (RF09 e RF10) — **TODO** em `EmDiaContext.tsx`
+- [ ] 6. Acabamento: estados vazios, acessibilidade, testes no aparelho, capturas e vídeo
+
+## Integrantes
+
+- _preencher nomes_
