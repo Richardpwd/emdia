@@ -43,9 +43,18 @@ src/
 - [x] 1. Preparação: projeto, tema e três abas
 - [x] 2. Interface: componentes e telas com dados de teste (conferir com o Figma)
 - [x] 3. Água: atalhos, histórico, total e progresso (RF01 a RF04)
-- [ ] 4. Remédios: cadastro, lista, marcação e próximo remédio (RF05 a RF08) — funcionando em memória, falta revisar
-- [ ] 5. Persistência: salvar, carregar e reiniciar o dia (RF09 e RF10) — **TODO** em `EmDiaContext.tsx`
-- [ ] 6. Acabamento: estados vazios, acessibilidade, testes no aparelho, capturas e vídeo
+- [x] 4. Remédios: cadastro, lista, marcação e próximo remédio (RF05 a RF08)
+- [x] 5. Persistência: salvar, carregar e reiniciar o dia (RF09 e RF10)
+- [ ] 6. Acabamento: estados vazios e acessibilidade prontos; faltam testes no aparelho, capturas e vídeo
+
+## Persistência (RF09 e RF10)
+
+Os dados ficam salvos no aparelho com AsyncStorage (chave `@emdia:state`), então o app funciona sem internet.
+
+- **Primeira abertura:** começa com os dados de teste do roteiro.
+- **Salvar:** a cada mudança em água ou remédios.
+- **Carregar:** ao abrir o app.
+- **Reiniciar o dia:** apaga os registros de água e volta os remédios para pendente (os remédios cadastrados continuam). Acontece sozinho quando a data muda (ao abrir ou voltar ao app) e também pelo botão **Reiniciar o dia** na tela Início.
 
 ## Integrantes
 

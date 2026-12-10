@@ -27,7 +27,9 @@ export default function MedicinesScreen() {
         }
         ListHeaderComponent={
           <View style={styles.header}>
-            <Text style={styles.title}>Remédios</Text>
+            <Text style={styles.title} accessibilityRole='header'>
+              Remédios
+            </Text>
             <Text style={styles.subtitle}>
               Hoje · {takenCount} de {medicines.length} tomados
             </Text>

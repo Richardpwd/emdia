@@ -1,16 +1,29 @@
 import { router } from 'expo-router';
-import { Sun } from 'lucide-react-native';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { RotateCcw, Sun } from 'lucide-react-native';
+import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { MedicineItem } from '@/components/MedicineItem';
+import { PrimaryButton } from '@/components/PrimaryButton';
 import { WaterCard } from '@/components/WaterCard';
 import { useEmDia } from '@/contexts/EmDiaContext';
 import { colors, fontFamily, spacing } from '@/theme';
 import { formatShortDate } from '@/utils/format';
 
 export default function HomeScreen() {
-  const { waterTotal, waterGoal, nextMedicine, markAsTaken } = useEmDia();
+  const { waterTotal, waterGoal, nextMedicine, markAsTaken, resetDay } =
+    useEmDia();
+
+  function handleResetDay() {
+    Alert.alert(
+      'Reiniciar o dia?',
+      'Os registros de água serão apagados e os remédios voltam para pendente.',
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        { text: 'Reiniciar', style: 'destructive', onPress: resetDay },
+      ],
+    );
+  }
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
@@ -22,7 +35,9 @@ export default function HomeScreen() {
 
         <View>
           <View style={styles.greetingRow}>
-            <Text style={styles.greeting}>Olá, Marina</Text>
+            <Text style={styles.greeting} accessibilityRole='header'>
+              Olá, Marina
+            </Text>
             <Sun size={24} color='#E8A317' strokeWidth={1.75} />
           </View>
           <Text style={styles.motto}>Um cuidado de cada vez.</Text>
@@ -42,6 +57,16 @@ export default function HomeScreen() {
             <Text style={styles.empty}>Nenhum remédio pendente hoje.</Text>
           )}
         </View>
+
+        <PrimaryButton
+          label='Reiniciar o dia'
+          icon={RotateCcw}
+          color={colors.white}
+          textColor={colors.textSecondary}
+          style={styles.resetButton}
+          accessibilityHint='Apaga os registros de água e volta os remédios para pendente'
+          onPress={handleResetDay}
+        />
 
         <Text style={styles.footer}>
           Metas e horários informados por você. Seus registros, todos em um só
@@ -85,6 +110,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: colors.textSecondary,
   },
+  resetButton: { borderWidth: 1, borderColor: colors.border },
   footer: {
     fontFamily: fontFamily.regular,
     fontSize: 12,
