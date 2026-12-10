@@ -15,7 +15,7 @@ export function WaterLogItem({ log }: Props) {
     <View
       style={styles.container}
       accessible
-      accessibilityLabel={`${log.ml} mililitros às ${log.time}`}
+      accessibilityLabel={`${formatMl(log.ml)} mililitros às ${log.time}`}
     >
       <View style={styles.iconBox}>
         <Droplet size={18} color={colors.blue} strokeWidth={1.75} />

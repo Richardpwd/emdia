@@ -6,12 +6,18 @@ import { WaterLogItem } from '@/components/WaterLogItem';
 import { useEmDia } from '@/contexts/EmDiaContext';
 import { colors, fontFamily, MIN_TOUCH, radius, spacing } from '@/theme';
 import { formatMl } from '@/utils/format';
+import { getWaterProgress } from '@/utils/water';
 
 const SHORTCUTS = [200, 300, 500];
 
+function Separator() {
+  return <View style={styles.separator} />;
+}
+
 export default function WaterScreen() {
   const { waterLogs, waterTotal, waterGoal, addWater } = useEmDia();
-  const percent = Math.min(100, Math.round((waterTotal / waterGoal) * 100));
+  const { percent, reached } = getWaterProgress(waterTotal, waterGoal);
+  const count = waterLogs.length;
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
@@ -20,21 +26,24 @@ export default function WaterScreen() {
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => <WaterLogItem log={item} />}
         contentContainerStyle={styles.content}
-        ItemSeparatorComponent={() => <View style={{ height: spacing.sm }} />}
+        ItemSeparatorComponent={Separator}
         ListEmptyComponent={
           <Text style={styles.empty}>Nenhum registro de água hoje.</Text>
         }
         ListHeaderComponent={
           <View style={styles.header}>
             <View>
-              <Text style={styles.title}>Água</Text>
+              <Text style={styles.title} accessibilityRole='header'>
+                Água
+              </Text>
               <Text style={styles.subtitle}>Sua hidratação, no seu ritmo.</Text>
             </View>
 
             <View style={styles.summary}>
               <Text style={styles.total}>{formatMl(waterTotal)} ml</Text>
               <Text style={styles.meta}>
-                Meta: {formatMl(waterGoal)} ml · {percent}% atingido
+                Meta: {formatMl(waterGoal)} ml ·{' '}
+                {reached ? 'meta atingida' : `${percent}% atingido`}
               </Text>
             </View>
 
@@ -45,7 +54,7 @@ export default function WaterScreen() {
                   <Pressable
                     key={ml}
                     accessibilityRole='button'
-                    accessibilityLabel={`Registrar ${ml} mililitros`}
+                    accessibilityLabel={`Registrar ${ml} mililitros de água`}
                     style={({ pressed }) => [
                       styles.shortcut,
                       { opacity: pressed ? 0.8 : 1 },
@@ -62,8 +71,7 @@ export default function WaterScreen() {
             <View style={styles.historyHeader}>
               <Text style={styles.sectionTitle}>Histórico de hoje</Text>
               <Text style={styles.count}>
-                {waterLogs.length}{' '}
-                {waterLogs.length === 1 ? 'registro' : 'registros'}
+                {count} {count === 1 ? 'registro' : 'registros'}
               </Text>
             </View>
           </View>
@@ -128,6 +136,7 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: colors.textSecondary,
   },
+  separator: { height: spacing.sm },
   empty: {
     fontFamily: fontFamily.regular,
     fontSize: 14,

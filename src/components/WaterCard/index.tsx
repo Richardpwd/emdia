@@ -4,6 +4,7 @@ import { Text, View } from 'react-native';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { colors } from '@/theme';
 import { formatMl } from '@/utils/format';
+import { getWaterProgress } from '@/utils/water';
 import { styles } from './styles';
 
 type Props = {
@@ -13,8 +14,7 @@ type Props = {
 };
 
 export function WaterCard({ total, goal, onRegister }: Props) {
-  const percent = Math.min(100, Math.round((total / goal) * 100));
-  const remaining = Math.max(0, goal - total);
+  const { percent, remaining, reached } = getWaterProgress(total, goal);
 
   return (
     <View style={styles.container}>
@@ -28,19 +28,23 @@ export function WaterCard({ total, goal, onRegister }: Props) {
       <View
         style={styles.track}
         accessibilityRole='progressbar'
+        accessibilityLabel='Progresso da meta de água'
         accessibilityValue={{ min: 0, max: 100, now: percent }}
       >
         <View style={[styles.fill, { width: `${percent}%` }]} />
       </View>
 
       <Text style={styles.caption}>
-        {percent}% da meta · faltam {formatMl(remaining)} ml
+        {reached
+          ? 'Meta atingida · 100% da meta'
+          : `${percent}% da meta · faltam ${formatMl(remaining)} ml`}
       </Text>
 
       <PrimaryButton
         label='Registrar água'
         icon={Droplet}
         color={colors.blue}
+        accessibilityHint='Abre a aba Água para registrar um consumo'
         onPress={onRegister}
       />
     </View>

@@ -2,6 +2,7 @@ import { createContext, ReactNode, useContext, useMemo, useState } from 'react';
 
 import { initialMedicines, initialWaterLogs, WATER_GOAL_ML } from '@/data/mock';
 import { Medicine, WaterLog } from '@/types';
+import { nowAsHHMM } from '@/utils/water';
 
 type NewMedicine = Omit<Medicine, 'id' | 'taken'>;
 
@@ -21,11 +22,10 @@ const EmDiaContext = createContext<EmDiaContextData | null>(null);
 const byTimeAsc = (a: Medicine, b: Medicine) => a.time.localeCompare(b.time);
 const byTimeDesc = (a: WaterLog, b: WaterLog) => b.time.localeCompare(a.time);
 
-function nowAsHHMM(): string {
-  const d = new Date();
-  const hh = String(d.getHours()).padStart(2, '0');
-  const mm = String(d.getMinutes()).padStart(2, '0');
-  return `${hh}:${mm}`;
+let waterIdCounter = 0;
+function createWaterId(): string {
+  waterIdCounter += 1;
+  return `w-${Date.now()}-${waterIdCounter}`;
 }
 
 export function EmDiaProvider({ children }: { children: ReactNode }) {
@@ -38,6 +38,7 @@ export function EmDiaProvider({ children }: { children: ReactNode }) {
   );
 
   const value = useMemo<EmDiaContextData>(() => {
+    // O total é derivado da lista para evitar ficar desatualizado.
     const waterTotal = waterLogs.reduce((sum, log) => sum + log.ml, 0);
     const nextMedicine = medicines.find((m) => !m.taken);
 
@@ -47,12 +48,14 @@ export function EmDiaProvider({ children }: { children: ReactNode }) {
       waterGoal: WATER_GOAL_ML,
       waterTotal,
       nextMedicine,
-      addWater: (ml) =>
+      addWater: (ml) => {
+        if (!Number.isFinite(ml) || ml <= 0) return;
         setWaterLogs((prev) =>
-          [{ id: String(Date.now()), ml, time: nowAsHHMM() }, ...prev].sort(
+          [{ id: createWaterId(), ml, time: nowAsHHMM() }, ...prev].sort(
             byTimeDesc,
           ),
-        ),
+        );
+      },
       addMedicine: (data) =>
         setMedicines((prev) =>
           [...prev, { ...data, id: String(Date.now()), taken: false }].sort(

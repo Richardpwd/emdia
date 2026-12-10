@@ -42,7 +42,7 @@ src/
 
 - [x] 1. Preparação: projeto, tema e três abas
 - [x] 2. Interface: componentes e telas com dados de teste (conferir com o Figma)
-- [ ] 3. Água: atalhos, histórico, total e progresso (RF01 a RF04) — funcionando em memória, falta revisar
+- [x] 3. Água: atalhos, histórico, total e progresso (RF01 a RF04)
 - [ ] 4. Remédios: cadastro, lista, marcação e próximo remédio (RF05 a RF08) — funcionando em memória, falta revisar
 - [ ] 5. Persistência: salvar, carregar e reiniciar o dia (RF09 e RF10) — **TODO** em `EmDiaContext.tsx`
 - [ ] 6. Acabamento: estados vazios, acessibilidade, testes no aparelho, capturas e vídeo
