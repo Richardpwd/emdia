@@ -1,170 +1,197 @@
-import { router } from 'expo-router';
-import { Check, X } from 'lucide-react-native';
 import { useState } from 'react';
-import {
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { Alert, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Check, Clock, Pill, Plus } from 'lucide-react-native';
 
-import { PrimaryButton } from '@/components/PrimaryButton';
-import { useEmDia } from '@/contexts/EmDiaContext';
-import { colors, fontFamily, MIN_TOUCH, radius, spacing } from '@/theme';
+const cores = {
+  verde: '#1F7F76',
+  verdeClaro: '#E8F3F1',
+  texto: '#17333A',
+  textoSecundario: '#6B7B80',
+  fundo: '#F9FBFB',
+  branco: '#FFFFFF',
+  borda: '#E3EAEB',
+};
 
-const TIME_REGEX = /^([01]\d|2[0-3]):[0-5]\d$/;
+type Remedio = {
+  id: string;
+  nome: string;
+  dose: string;
+  horario: string;
+  tomado: boolean;
+};
 
-// Modal de cadastro de remédio. O app apenas registra o que a pessoa informa.
-export default function NewMedicineScreen() {
-  const { addMedicine } = useEmDia();
-  const [name, setName] = useState('');
-  const [dose, setDose] = useState('');
-  const [quantity, setQuantity] = useState('');
-  const [time, setTime] = useState('');
-  const [error, setError] = useState('');
+const dadosIniciais: Remedio[] = [
+  { id: '1', nome: 'Vitamina D', dose: '1.000 UI · 1 cápsula', horario: '08:00', tomado: true },
+  { id: '2', nome: 'Losartana', dose: '50 mg · 1 comprimido', horario: '14:00', tomado: false },
+  { id: '3', nome: 'Metformina', dose: '500 mg · 1 comprimido', horario: '20:00', tomado: false },
+];
 
-  function handleSave() {
-    if (!name.trim() || !dose.trim() || !quantity.trim()) {
-      return setError('Preencha nome, dose e quantidade.');
-    }
-    if (!TIME_REGEX.test(time.trim())) {
-      return setError('Informe o horário no formato HH:MM (ex.: 08:00).');
-    }
+type MedicineItemProps = {
+  remedio: Remedio;
+  onTomar: (id: string) => void;
+};
 
-    addMedicine({
-      name: name.trim(),
-      dose: dose.trim(),
-      quantity: quantity.trim(),
-      time: time.trim(),
-    });
-    router.back();
-  }
+function MedicineItem({ remedio, onTomar }: MedicineItemProps) {
+  const { id, nome, dose, horario, tomado } = remedio;
+return (
+    <View style={[styles.cartao, tomado && styles.cartaoTomado]}>
+      <View style={styles.linha}>
+        <View style={[styles.icone, tomado && styles.iconeTomado]}>
+          <Pill size={22} color={cores.verde} strokeWidth={1.5} />
+        </View>
 
-  return (
-    <SafeAreaView style={styles.safe}>
-      <KeyboardAvoidingView
-        style={{ flex: 1 }}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      >
-        <ScrollView
-          contentContainerStyle={styles.content}
-          keyboardShouldPersistTaps='handled'
-        >
-          <View style={styles.header}>
-            <Text style={styles.title}>Novo remédio</Text>
-            <Pressable
-              accessibilityRole='button'
-              accessibilityLabel='Fechar'
-              style={styles.close}
-              onPress={() => router.back()}
-            >
-              <X size={22} color={colors.textSecondary} strokeWidth={1.75} />
-            </Pressable>
+        <View style={styles.info}>
+          <Text style={styles.nome}>{nome}</Text>
+          <Text style={styles.detalhe}>{dose}</Text>
+          <View style={styles.horario}>
+            <Clock size={16} color={cores.textoSecundario} strokeWidth={1.5} />
+            <Text style={styles.detalhe}>{horario}</Text>
           </View>
+        </View>
 
-          <Field
-            label='Nome'
-            value={name}
-            onChangeText={setName}
-            placeholder='Ex.: Vitamina D'
-          />
-          <Field
-            label='Dose'
-            value={dose}
-            onChangeText={setDose}
-            placeholder='Ex.: 1.000 UI'
-          />
-          <Field
-            label='Quantidade'
-            value={quantity}
-            onChangeText={setQuantity}
-            placeholder='Ex.: 1 cápsula'
-          />
-          <Field
-            label='Horário'
-            value={time}
-            onChangeText={setTime}
-            placeholder='HH:MM'
-            keyboardType='numbers-and-punctuation'
-            maxLength={5}
-          />
-
-          {!!error && <Text style={styles.error}>{error}</Text>}
-
-          <PrimaryButton label='Salvar remédio' icon={Check} onPress={handleSave} />
-
-          <Text style={styles.notice}>
-            Dados fictícios. O EmDia não recomenda remédios ou doses; apenas
-            registra o que você informa.
+        <View style={[styles.etiqueta, tomado && styles.etiquetaTomado]}>
+          <Text style={[styles.etiquetaTexto, tomado && styles.etiquetaTextoTomado]}>
+            {tomado ? 'Tomado' : 'Pendente'}
           </Text>
-        </ScrollView>
-      </KeyboardAvoidingView>
-    </SafeAreaView>
-  );
-}
+        </View>
+      </View>
 
-type FieldProps = React.ComponentProps<typeof TextInput> & { label: string };
-
-function Field({ label, ...rest }: FieldProps) {
-  return (
-    <View style={styles.field}>
-      <Text style={styles.label}>{label}</Text>
-      <TextInput
-        style={styles.input}
-        placeholderTextColor={colors.textSecondary}
-        accessibilityLabel={label}
-        {...rest}
-      />
+      {!tomado && (
+        <Pressable
+          style={({ pressed }) => [styles.botaoTomar, pressed && styles.pressionado]}
+          onPress={() => onTomar(id)}
+          accessibilityRole="button"
+          accessibilityLabel={`Marcar ${nome} das ${horario} como tomado`}
+        >
+          <Check size={18} color={cores.verde} />
+          <Text style={styles.botaoTomarTexto}>Marcar como tomado</Text>
+        </Pressable>
+      )}
     </View>
   );
 }
 
+export default function RemediosScreen() {
+  const [remedios, setRemedios] = useState<Remedio[]>(dadosIniciais);
+
+  const ordenados = [...remedios].sort((a, b) => a.horario.localeCompare(b.horario));
+  const totalTomados = remedios.filter((r) => r.tomado).length;
+
+  function marcarComoTomado(id: string) {
+    setRemedios((atuais) =>
+      atuais.map((r) => (r.id === id ? { ...r, tomado: true } : r))
+    );
+  }
+
+  function adicionarRemedio() {
+    Alert.alert('Em breve', 'A tela de cadastro ainda será criada.');
+  }
+
+  return (
+    <SafeAreaView style={styles.tela} edges={['top']}>
+      <FlatList
+        data={ordenados}
+        keyExtractor={(item) => item.id}
+        renderItem={({ item }) => (
+          <MedicineItem remedio={item} onTomar={marcarComoTomado} />
+        )}
+        contentContainerStyle={styles.conteudo}
+        ListHeaderComponent={
+          <View style={styles.cabecalho}>
+            <Text style={styles.titulo}>Remédios</Text>
+            <Text style={styles.resumo}>
+              Hoje · {totalTomados} de {remedios.length} tomados
+            </Text>
+          </View>
+        }
+        ListEmptyComponent={
+          <Text style={styles.vazio}>Nenhum remédio cadastrado.</Text>
+        }
+        ListFooterComponent={
+          <View style={styles.rodape}>
+            <Pressable
+              style={({ pressed }) => [styles.botaoAdicionar, pressed && styles.pressionado]}
+              onPress={adicionarRemedio}
+              accessibilityRole="button"
+              accessibilityLabel="Adicionar remédio"
+            >
+              <Plus size={20} color={cores.verde} />
+              <Text style={styles.botaoTomarTexto}>Adicionar remédio</Text>
+            </Pressable>
+
+            <Text style={styles.aviso}>
+              Dados fictícios. O EmDia não recomenda remédios ou doses; apenas registra o
+              que você informa.
+            </Text>
+          </View>
+        }
+      />
+    </SafeAreaView>
+  );
+}
+
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.background },
-  content: { padding: spacing.lg, gap: spacing.lg },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+  tela: { flex: 1, backgroundColor: cores.fundo },
+  conteudo: { padding: 20, gap: 12 },
+  cabecalho: { marginBottom: 8 },
+  titulo: { fontSize: 28, fontWeight: '700', color: cores.texto },
+  resumo: { fontSize: 15, color: cores.textoSecundario, marginTop: 4 },
+  cartao: {
+    backgroundColor: cores.branco,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: cores.borda,
+    padding: 16,
+    gap: 12,
   },
-  title: { fontFamily: fontFamily.bold, fontSize: 24, color: colors.text },
-  close: {
-    width: MIN_TOUCH,
-    height: MIN_TOUCH,
+  cartaoTomado: { backgroundColor: cores.verdeClaro, borderColor: cores.verdeClaro },
+  linha: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
+  icone: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: cores.verdeClaro,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  field: { gap: spacing.xs },
-  label: {
-    fontFamily: fontFamily.medium,
-    fontSize: 14,
-    color: colors.text,
-  },
-  input: {
-    minHeight: MIN_TOUCH,
-    backgroundColor: colors.white,
+  iconeTomado: { backgroundColor: cores.branco },
+  info: { flex: 1, gap: 4 },
+  nome: { fontSize: 17, fontWeight: '600', color: cores.texto },
+  detalhe: { fontSize: 14, color: cores.textoSecundario },
+  horario: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  etiqueta: {
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 999,
     borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.md,
-    paddingHorizontal: spacing.lg,
-    fontFamily: fontFamily.regular,
-    fontSize: 15,
-    color: colors.text,
+    borderColor: cores.borda,
   },
-  error: {
-    fontFamily: fontFamily.medium,
-    fontSize: 13,
-    color: '#C0392B',
+  etiquetaTomado: { backgroundColor: cores.verde, borderColor: cores.verde },
+  etiquetaTexto: { fontSize: 12, fontWeight: '600', color: cores.textoSecundario },
+  etiquetaTextoTomado: { color: cores.branco },
+  botaoTomar: {
+    minHeight: 48,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: cores.verde,
   },
-  notice: {
-    fontFamily: fontFamily.regular,
-    fontSize: 12,
-    color: colors.textSecondary,
-    textAlign: 'center',
+  botaoTomarTexto: { fontSize: 15, fontWeight: '600', color: cores.verde },
+  botaoAdicionar: {
+    minHeight: 52,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    borderRadius: 14,
+    backgroundColor: cores.verdeClaro,
   },
+  pressionado: { opacity: 0.7 },
+  rodape: { marginTop: 8, gap: 16 },
+  aviso: { fontSize: 12, textAlign: 'center', color: cores.textoSecundario },
+  vazio: { textAlign: 'center', color: cores.textoSecundario, paddingVertical: 24 },
 });
