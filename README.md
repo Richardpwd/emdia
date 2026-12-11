@@ -45,7 +45,7 @@ src/
 - [x] 3. Água: atalhos, histórico, total e progresso (RF01 a RF04)
 - [x] 4. Remédios: cadastro, lista, marcação e próximo remédio (RF05 a RF08)
 - [x] 5. Persistência: salvar, carregar e reiniciar o dia (RF09 e RF10)
-- [ ] 6. Acabamento: estados vazios e acessibilidade prontos; faltam testes no aparelho, capturas e vídeo
+- [X] 6. Acabamento: estados vazios e acessibilidade prontos; faltam testes no aparelho, capturas e vídeo
 
 ## Persistência (RF09 e RF10)
 
@@ -58,4 +58,8 @@ Os dados ficam salvos no aparelho com AsyncStorage (chave `@emdia:state`), entã
 
 ## Integrantes
 
-- _preencher nomes_
+Domingos Guilherme Silva Gomes
+Joel Rodrigo Benchimol Antero
+Luiz Fernando Martins Oliveira
+Felipe Lima Cavalcante
+Richard de Souza Siqueira
