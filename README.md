@@ -58,8 +58,8 @@ Os dados ficam salvos no aparelho com AsyncStorage (chave `@emdia:state`), entã
 
 ## Integrantes
 
-Domingos Guilherme Silva Gomes
-Joel Rodrigo Benchimol Antero
-Luiz Fernando Martins Oliveira
-Felipe Lima Cavalcante
+Domingos Guilherme Silva Gomes,
+Joel Rodrigo Benchimol Antero,
+Luiz Fernando Martins Oliveira,
+Felipe Lima Cavalcante,
 Richard de Souza Siqueira
